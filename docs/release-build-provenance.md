@@ -86,6 +86,11 @@ Dependabot proposes base-image refreshes
 for review. The native amd64 and arm64 container workflows build and smoke
 each immutable platform digest before assembling a multiarchitecture index.
 
+The 2026-12-12 lockfile refresh also resolves `serde_json` 1.0.157 for three
+new RustSec advisories and replaces yanked Serde and `pin-project-lite`
+versions. This changes the compiled server bytes; prior image and archive
+qualification does not cover the refreshed lockfile.
+
 **Decision for issue #165:** retain live Debian package resolution for
 `apt-get update && apt-get install` rather than pinning an apt snapshot. This
 keeps the Dockerfile simple and allows a reviewed rebuild to pick up current
