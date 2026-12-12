@@ -10,7 +10,11 @@ stores copies as a 14-day artifact and records their SHA256 hashes and local
 image ID in its step summary. Those copies describe only that private build.
 The tag publication workflow separately extracts inventories from each exact
 published platform digest and retains them for 14 days. The runtime stage
-does not run an unbounded `apt-get upgrade`.
+explicitly upgrades installed zlib, zstd, and PAM packages and checks the
+minimum fixed revisions reported by the November 2026 Trivy alerts. An
+outdated package mirror fails the build. It does not run an unbounded
+`apt-get upgrade`. The Inspector smoke fixture also locks `cross-spawn` 7.1.2
+and `ws` 8.23.2, both development-only transitive dependencies.
 
 These changes fix the base-image references for a given Dockerfile revision;
 they do **not** make the image bit-for-bit reproducible. `apt-get update` and

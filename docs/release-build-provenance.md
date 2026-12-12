@@ -79,10 +79,17 @@ the workflow summary, archive hashes and tagged attestations for every release.
 `docker/Dockerfile` pins the multiarchitecture Rust 1.99.1 builder and Debian
 Bookworm runtime base image indexes by SHA-256. The Docker build asserts the
 Bookworm codename and compiler version, does not run a blanket `apt-get
-upgrade`, and saves the resolved builder/runtime package inventories and
-toolchain versions inside each image. Dependabot proposes base-image refreshes
+upgrade`, but explicitly refreshes installed zlib, zstd, and PAM packages to
+the minimum security revisions checked in the Dockerfile. It saves the resolved
+builder/runtime package inventories and toolchain versions inside each image.
+Dependabot proposes base-image refreshes
 for review. The native amd64 and arm64 container workflows build and smoke
 each immutable platform digest before assembling a multiarchitecture index.
+
+The 2026-12-12 lockfile refresh also resolves `serde_json` 1.0.157 for three
+new RustSec advisories and replaces yanked Serde and `pin-project-lite`
+versions. This changes the compiled server bytes; prior image and archive
+qualification does not cover the refreshed lockfile.
 
 **Decision for issue #165:** retain live Debian package resolution for
 `apt-get update && apt-get install` rather than pinning an apt snapshot. This

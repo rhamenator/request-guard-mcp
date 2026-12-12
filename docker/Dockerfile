@@ -10,6 +10,8 @@ RUN grep -Fxq 'VERSION_CODENAME=bookworm' /etc/os-release \
     && apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     libssl-dev \
+    && apt-get install -y --only-upgrade \
+    zlib1g libzstd1 libpam0g libpam-runtime libpam-modules libpam-modules-bin \
     && rm -rf /var/lib/apt/lists/* \
     && rustc --version | grep -Fq 'rustc 1.99.1 ' \
     && dpkg-query -W -f='${Package}:${Architecture}=${Version}\n' | sort > /build/builder-packages.txt \
@@ -33,13 +35,20 @@ RUN touch src/main.rs src/lib.rs && \
     cargo build --release --locked
 
 # ─── Runtime stage ────────────────────────────────────────────────────────────
-FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS runtime
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS runtime
 
 RUN grep -Fxq 'VERSION_CODENAME=bookworm' /etc/os-release \
     && apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     libssl3 \
+    && apt-get install -y --only-upgrade \
+    zlib1g libzstd1 libpam0g libpam-runtime libpam-modules libpam-modules-bin \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge '1:1.2.13.dfsg-1+deb12u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.4+dfsg2-5+deb12u1' \
+    && for package in libpam0g libpam-runtime libpam-modules libpam-modules-bin; do \
+         dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '1.5.2-6+deb12u3' || exit 1; \
+       done \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /usr/share/request-guard-mcp \
     && dpkg-query -W -f='${Package}:${Architecture}=${Version}\n' | sort > /usr/share/request-guard-mcp/runtime-packages.txt
